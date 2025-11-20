@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cadastro com Clima</title>
+  <style>
+    /* ===== CSS BÁSICO ===== */
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #ffffff;
+      margin-top: 30px;
+      padding: 20px 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      color: #111827;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 15px;
+    }
+
+    .full-width {
+      grid-column: 1 / 3;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #111827;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.3);
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.1s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+      box-shadow: 0 3px 8px rgba(37,99,235,0.4);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .actions {
+      grid-column: 1 / 3;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .info-box {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .info-box h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+
+    .temp {
+      font-size: 1.4rem;
+      font-weight: bold;
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .temp-azul {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .temp-verde {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .temp-vermelho {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .erro {
+      color: #b91c1c;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .success {
+      color: #15803d;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    small {
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cadastro de Cliente + Clima</h1>
+
+    <!-- MENSAGENS GERAIS -->
+    <div id="mensagem" class=""></div>
+
+    <!-- FORMULÁRIO -->
+    <form id="formCadastro">
+      <div class="full-width">
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" required />
+      </div>
+
+      <div class="full-width">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" required />
+      </div>
+
+      <div>
+        <label for="telefone">Telefone</label>
+        <input type="tel" id="telefone" placeholder="(99) 99999-9999" />
+      </div>
+
+      <div>
+        <label for="cep">CEP</label>
+        <input type="text" id="cep" required placeholder="Somente números" />
+      </div>
+
+      <div class="full-width">
+        <label for="logradouro">Logradouro</label>
+        <input type="text" id="logradouro" />
+      </div>
+
+      <div>
+        <label for="bairro">Bairro</label>
+        <input type="text" id="bairro" />
+      </div>
+
+      <div>
+        <label for="cidade">Cidade</label>
+        <input type="text" id="cidade" required />
+      </div>
+
+      <div>
+        <label for="estado">Estado</label>
+        <input type="text" id="estado" required />
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btnBuscarClima">Buscar clima</button>
+      </div>
+    </form>
+
+    <!-- RESULTADO DO CLIMA -->
+    <div class="info-box" id="boxClima" style="display:none;">
+      <h2>Clima na localidade</h2>
+      <div><strong>Cidade:</strong> <span id="climaCidade"></span></div>
+      <div><strong>Estado:</strong> <span id="climaEstado"></span></div>
+      <div><strong>Temperatura:</strong> <span id="climaTemperatura" class="temp"></span></div>
+      <div><strong>Condição:</strong> <span id="climaCondicao"></span></div>
+      <div><strong>Hora local:</strong> <span id="climaHora"></span></div>
+      <small id="climaFonte"></small>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // 1. Preencher endereço pelo CEP (ViaCEP)
+    // =========================
+    const cepInput = document.getElementById('cep');
+    const logradouroInput = document.getElementById('logradouro');
+    const bairroInput = document.getElementById('bairro');
+    const cidadeInput = document.getElementById('cidade');
+    const estadoInput = document.getElementById('estado');
+    const mensagemDiv = document.getElementById('mensagem');
+
+    cepInput.addEventListener('blur', () => {
+      const cep = cepInput.value.replace(/\D/g, ''); // remove não dígitos
+
+      if (cep.length !== 8) {
+        mostrarMensagem('CEP inválido. Use 8 dígitos.', true);
+        return;
+      }
+
+      // Chamada à API ViaCEP
+      fetch(`https://viacep.com.br/ws/${cep}/json/`)
+        .then(resp => resp.json())
+        .then(dados => {
+          if (dados.erro) {
+            mostrarMensagem('CEP não encontrado.', true);
+            return;
+          }
+
+          logradouroInput.value = dados.logradouro || '';
+          bairroInput.value = dados.bairro || '';
+          cidadeInput.value = dados.localidade || '';
+          estadoInput.value = dados.uf || '';
+          mostrarMensagem('Endereço preenchido automaticamente pelo CEP.', false);
+        })
+        .catch(() => {
+          mostrarMensagem('Erro ao buscar CEP.', true);
+        });
+    });
+
+    function mostrarMensagem(texto, erro = false) {
+      mensagemDiv.textContent = texto;
+      mensagemDiv.className = erro ? 'erro' : 'success';
+    }
+
+    // =========================
+    // 2. Buscar clima (API externa)
+    // =========================
+    const btnBuscarClima = document.getElementById('btnBuscarClima');
+    const boxClima = document.getElementById('boxClima');
+    const climaCidadeSpan = document.getElementById('climaCidade');
+    const climaEstadoSpan = document.getElementById('climaEstado');
+    const climaTemperaturaSpan = document.getElementById('climaTemperatura');
+    const climaCondicaoSpan = document.getElementById('climaCondicao');
+    const climaHoraSpan = document.getElementById('climaHora');
+    const climaFonteSmall = document.getElementById('climaFonte');
+
+    // SUA CHAVE DO CLIMATEMPO (que você enviou)
+    const API_KEY = '6f45d857';
+
+    btnBuscarClima.addEventListener('click', () => {
+      const cidade = cidadeInput.value.trim();
+      const estado = estadoInput.value.trim();
+      const cep = cepInput.value.replace(/\D/g, '');
+
+      if (!cidade || !estado) {
+        mostrarMensagem('Preencha cidade e estado (ou CEP válido) antes de buscar o clima.', true);
+        return;
+      }
+
+      mostrarMensagem('Buscando clima, aguarde...', false);
+
+      // =====================================================
+      // AQUI É ONDE VOCÊ VAI USAR A API REAL DO CLIMATEMPO
+      // =====================================================
+      //
+      // Exemplo genérico (AJUSTE isso conforme a documentação):
+      //
+      // 1) Geralmente você precisa primeiro descobrir o ID da cidade
+      //    usando cidade + estado + token.
+      // 2) Depois, faz outra requisição passando o ID da cidade
+      //    para obter as condições atuais.
+      //
+      // >>> PASSO 1: buscar ID da cidade (EXEMPLO, AJUSTAR URL) <<<
+      //
+      // const urlCidade = `https://api.climatempo.com.br/api/v1/locale/city?name=${encodeURIComponent(cidade)}&state=${estado}&token=${API_KEY}`;
+      //
+      // fetch(urlCidade)
+      //   .then(resp => resp.json())
+      //   .then(lista => {
+      //     const cidadeObj = lista[0]; // pega a primeira cidade da lista
+      //     const cityId = cidadeObj.id;
+      //
+      //     // >>> PASSO 2: buscar clima atual pelo ID da cidade <<<
+      //     const urlClima = `https://api.climatempo.com.br/api/v1/weather/locale/${cityId}/current?token=${API_KEY}`;
+      //
+      //     return fetch(urlClima);
+      //   })
+      //   .then(resp => resp.json())
+      //   .then(dadosClima => {
+      //     // EXEMPLO de como pode vir o JSON na Climatempo
+      //     // Ajuste os nomes dos campos conforme a documentação
+      //     const temperatura = dadosClima.data.temperature;
+      //     const condicao = dadosClima.data.condition;
+      //     const timezone = dadosClima.data.timezone || 'America/Sao_Paulo';
+      //
+      //     atualizarUIClima(cidade, estado, temperatura, condicao, timezone);
+      //     mostrarMensagem('Clima carregado com sucesso (API real).', false);
+      //   })
+      //   .catch(() => {
+      //     mostrarMensagem('Erro ao buscar dados de clima (API real).', true);
+      //   });
+
+      // =====================================================
+      // MODO DEMONSTRAÇÃO (SEM CHAMAR A API DE VERDADE)
+      // =====================================================
+      setTimeout(() => {
+        // Simula resposta de API:
+        const temperaturaFalsa = 28;             // Número em °C
+        const condicaoFalsa = 'Céu parcialmente nublado';
+        const timezoneFalso = 'America/Sao_Paulo';
+
+        atualizarUIClima(cidade, estado, temperaturaFalsa, condicaoFalsa, timezoneFalso);
+        mostrarMensagem('Clima carregado (modo demonstração). Depois troque pelo código da API real.', false);
+      }, 800);
+    });
+
+    // =========================
+    // 3. Atualizar a tela com clima + hora local
+    // =========================
+    function atualizarUIClima(cidade, estado, temperatura, condicao, timezone) {
+      climaCidadeSpan.textContent = cidade;
+      climaEstadoSpan.textContent = estado;
+      climaCondicaoSpan.textContent = condicao;
+      climaFonteSmall.textContent = `Timezone: ${timezone}`;
+
+      // Cor da temperatura
+      climaTemperaturaSpan.classList.remove('temp-azul', 'temp-verde', 'temp-vermelho');
+      climaTemperaturaSpan.textContent = `${Number(temperatura).toFixed(1)} °C`;
+
+      if (temperatura < 15) {
+        climaTemperaturaSpan.classList.add('temp-azul');
+      } else if (temperatura <= 30) {
+        climaTemperaturaSpan.classList.add('temp-verde');
+      } else {
+        climaTemperaturaSpan.classList.add('temp-vermelho');
+      }
+
+      // Hora local usando timezone
+      atualizarHoraLocal(timezone, climaHoraSpan);
+      // Atualizar a hora a cada 1s (opcional)
+      if (climaHoraSpan._interval) clearInterval(climaHoraSpan._interval);
+      climaHoraSpan._interval = setInterval(() => {
+        atualizarHoraLocal(timezone, climaHoraSpan);
+      }, 1000);
+
+      boxClima.style.display = 'block';
+    }
+
+    // =========================
+    // 4. Calcular hora local com timezone
+    // =========================
+    function atualizarHoraLocal(timezone, elementoSpan) {
+      try {
+        const agora = new Date();
+        const opcoes = {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          timeZone: timezone
+        };
+        const horaLocal = new Intl.DateTimeFormat('pt-BR', opcoes).format(agora);
+        elementoSpan.textContent = horaLocal;
+      } catch (e) {
+        elementoSpan.textContent = 'Não foi possível calcular a hora local';
+      }
+    }
+  </script>
+</body>
+</html>
